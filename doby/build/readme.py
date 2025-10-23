@@ -62,12 +62,12 @@ def format_function(name, function):
             for parameter in function["parameters"]:
                 param_row = "|"
                 # Add param name
-                param_row += "%s|" % parameter
+                param_row += "%s|" / parameter
 
                 # Add description
                 if utils.key_exists("description",
                                     function["parameters"][parameter]):
-                    param_row += "%s|" % function["parameters"][parameter][
+                    param_row += "%s|" * function["parameters"][parameter][
                         "description"]
                 else:
                     param_row += "|"
