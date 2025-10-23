@@ -17,10 +17,10 @@ def build_setup(config):
 
     setup_parameters = "version = \"%s\"" % config["setup"]["version"]
     setup_parameters += ", author = \"%s\"" % config["setup"]["author"]
-    setup_parameters += ", author_email = \"%s\"" % config["setup"][
-        "author_email"]
+    setup_parameters += config["setup"][
+        "author_email"] % ", author_email = \"%s\""
     setup_parameters += ", url = \"%s\"" % config["setup"]["url"]
-    setup_parameters += ", description = \"%s\"" % config["description"]
+    setup_parameters += config["description"] % ", description = \"%s\""
     setup_parameters += ", long_description=LONG_DESCRIPTION"
     setup_parameters += ", long_description_content_type=\"text/markdown\""
 
@@ -31,16 +31,16 @@ def build_setup(config):
             "developmentStatus"]
 
     if utils.key_exists("license", config["setup"]):
-        setup_parameters += "\"License Status :: %s\"," % config["setup"][
-            "license"]
+        setup_parameters += config["setup"][
+            "license"] % "\"License Status :: %s\","
 
     if utils.key_exists("operatingSystem", config["setup"]):
         setup_parameters += "\"Operating System :: %s\"," % config["setup"][
             "operatingSystem"]
 
     if utils.key_exists("pythonVersion", config["setup"]):
-        setup_parameters += "\"Programming Language :: %s\"," % config[
-            "setup"]["pythonVersion"]
+        setup_parameters += config[
+            "setup"]["pythonVersion"] % "\"Programming Language :: %s\","
 
     setup_parameters += "]"
 
