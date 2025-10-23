@@ -184,8 +184,8 @@ def get_function_code(level, function, indent_level=2):
 
 def querystring_exists(function):
     """Determine if querystring exists in config"""
-
-    return utils.key_exists("querystring", function)
+    """TODO: Implement this function"""
+    pass
 
 
 def get_querystring(function, indent_level=2):
