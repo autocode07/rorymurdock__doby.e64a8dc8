@@ -52,35 +52,6 @@ def walk(config, override):
         format="%(levelname)s	%(funcName)s	%(message)s", level=logging.INFO
     )
     for override_key, override_value in override.items():
-        # If the value is another dictionary go deeper
-        if isinstance(override_value, dict):
-
-            if key_exists(override_key, config):
-                # If this key exists go deeper
-                logging.debug("mergeConfig: nested key - %s", override_key)
-                walk(config=config[override_key], override=override_value)
-            else:
-                # The key doesn't exist in config, make it, the go deeper
-                logging.debug("mergeConfig: Creating key %s", override_key)
-                config[override_key] = {}
-                walk(config=config[override_key], override=override_value)
-        else:
-            # We've hit a value that config has, overwrite it
-            logging.debug("mergeConfig: %s has an override", override_key)
-            if not key_exists(override_key, config):
-                # Key doesn't exist, log differently
-                logging.debug(
-                    'mergeConfig: Adding ["%s"]: %s', override_key, override_value
-                )
-            else:
-                logging.debug(
-                    'mergeConfig: Replacing ["%s"]: %s with ["%s"]: %s',
-                    override_key,
-                    config[override_key],
-                    override_key,
-                    override_value,
-                )
-
-            config[override_key] = override_value
+        pass
 
     return config
