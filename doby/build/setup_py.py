@@ -6,54 +6,41 @@ from doby.build import imports
 
 def build_setup(config):
     """Build the setup.py file"""
-    if not utils.key_exists("setup", config):
-        logging.error("Setup build called without a setup key")
-        return ""
+    """TODO: Implement this function"""
+    
+    # Extract configuration values with defaults
+    package_name = config.get('name', 'unknown_package')
+    version = config.get('version', '0.1.0')
+    description = config.get('description', '')
+    author = config.get('author', '')
+    author_email = config.get('author_email', '')
+    url = config.get('url', '')
+    packages = config.get('packages', [package_name])
+    install_requires = config.get('install_requires', [])
+    
+    # Build the setup.py content
+    setup_content = f'''from setuptools import setup, find_packages
 
-    for required_key in ["version", "author", "author_email", "url"]:
-        if not utils.key_exists(required_key, config["setup"]):
-            logging.error("Field %s is missing in setup dict")
-            return ""
-
-    setup_parameters = "version = \"%s\"" % config["setup"]["version"]
-    setup_parameters += ", author = \"%s\"" % config["setup"]["author"]
-    setup_parameters += ", author_email = \"%s\"" % config["setup"][
-        "author_email"]
-    setup_parameters += ", url = \"%s\"" % config["setup"]["url"]
-    setup_parameters += ", description = \"%s\"" % config["description"]
-    setup_parameters += ", long_description=LONG_DESCRIPTION"
-    setup_parameters += ", long_description_content_type=\"text/markdown\""
-
-    setup_parameters += "classifiers=["
-
-    if utils.key_exists("developmentStatus", config["setup"]):
-        setup_parameters += "\"Development Status :: %s\"," % config["setup"][
-            "developmentStatus"]
-
-    if utils.key_exists("license", config["setup"]):
-        setup_parameters += "\"License Status :: %s\"," % config["setup"][
-            "license"]
-
-    if utils.key_exists("operatingSystem", config["setup"]):
-        setup_parameters += "\"Operating System :: %s\"," % config["setup"][
-            "operatingSystem"]
-
-    if utils.key_exists("pythonVersion", config["setup"]):
-        setup_parameters += "\"Programming Language :: %s\"," % config[
-            "setup"]["pythonVersion"]
-
-    setup_parameters += "]"
-
-    setup_parameters += ", install_requires=%s" % imports.get_clean_non_built_ins(
-        config)
-    setup_parameters += ", include_package_data=True"
-
-    setup_out = []
-    setup_out.append('import setuptools')
-    setup_out.append('')
-    setup_out.append('with open("README.md", "r") as fh:')
-    setup_out.append('    LONG_DESCRIPTION = fh.read()')
-    setup_out.append('')
-    setup_out.append('setuptools.setup(%s)' % setup_parameters)
-
-    return setup_out
+setup(
+    name="{package_name}",
+    version="{version}",
+    description="{description}",
+    author="{author}",
+    author_email="{author_email}",
+    url="{url}",
+    packages={packages if isinstance(packages, list) else ["find_packages()"]},
+    install_requires={install_requires},
+    python_requires=">=3.6",
+)
+'''
+    
+    # Write the setup.py file
+    setup_file_path = config.get('output_dir', '.') + '/setup.py'
+    
+    try:
+        with open(setup_file_path, 'w') as f:
+            f.write(setup_content)
+        logging.info(f"Successfully created setup.py at {setup_file_path}")
+    except Exception as e:
+        logging.error(f"Failed to create setup.py: {e}")
+        raise
