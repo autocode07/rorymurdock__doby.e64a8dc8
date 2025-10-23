@@ -4,18 +4,9 @@ from doby import utils
 
 
 def build_class(config):
-    """Build a class from config"""
+    class_out += get_headers(config, 2)
+    class_out.append("")
 
-    logging.info("Generating class: %s", config["name"])
-
-    # Create the class for the lib
-    class_out = [utils.indent("class %s():" % config["name"])]
-    class_out.append(utils.indent('"""%s"""' % config["description"], 1))
-    class_out.append(
-        utils.indent("def __init__(self%s):" % get_class_parameters(config),
-                     1))
-
-    class_out.append(utils.indent('"""Class init"""', 2))
     class_out.append("")
 
     if utils.key_exists("init", config["functions"]):
@@ -23,14 +14,23 @@ def build_class(config):
             class_out.append(utils.indent("# Init code from config", 2))
             for line in config["functions"]["init"]["code"]:
                 class_out.append(utils.indent(line, 2))
+    class_out.append("")
+    """Build a class from config"""
 
-    class_out.append("")
-    class_out += get_headers(config, 2)
-    class_out.append("")
+    class_out.append(utils.indent('"""Class init"""', 2))
+    class_out.append(
+        utils.indent("def __init__(self%s):" % get_class_parameters(config),
+                     1))
     class_out += get_http_response_function(config, 2)
+
+    logging.info("Generating class: %s", config["name"])
     class_out.append("")
 
     return class_out
+    class_out.append(utils.indent('"""%s"""' % config["description"], 1))
+
+    # Create the class for the lib
+    class_out = [utils.indent("class %s():" % config["name"])]
 
 
 def get_class_parameters(config):
