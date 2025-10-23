@@ -162,40 +162,50 @@ def get_parameters(functions: dict, function_name):
     )
 
 
-def generate_dictionary_variable_types(
-    dict_name, key_name, search_dict, indent_level=0
-):
+def generate_dictionary_variable_types(dict_name, key_name, search_dict,
+    indent_level=0):
     """Generate a dictionary from config with values from either function, variable, or static"""
-
-    out_str = []
-    # Don't escape these:
-    types_used = ["None", "True", "False", None, True, False]
-
-    if len(search_dict) < 1:
-        logging.warning("Can't search 0 len dict")
-        return None
-
-    if key_exists("function", search_dict):
-        logging.info("Found funciton in dict")
-        out_str = f'{dict_name}["{key_name}"] = {search_dict["function"]}'
-    elif key_exists("variable", search_dict):
-        logging.info("Found variable in dict")
-        out_str = f'{dict_name}["{key_name}"] = {search_dict["variable"]}'
-    elif key_exists("static", search_dict):
-        if (
-            isinstance(search_dict["static"], int)
-            or search_dict["static"] in types_used
-        ):
-            logging.info("Found static (None / Bool) in dict")
-            out_str = f'{dict_name}["{key_name}"] = {search_dict["static"]}'
-        else:
-            logging.info("Found static (string) in dict")
-            out_str = f'{dict_name}["{key_name}"] = "{search_dict["static"]}"'
+    result = []
+    
+    # Start the dictionary declaration
+    if key_name:
+        result.append(indent(f'{dict_name}["{key_name}"] = {{', indent_level))
     else:
-        logging.warning("Unable to find function, variable, or static string")
-        return None
-
-    return indent(out_str, indent_level)
+        result.append(indent(f'{dict_name} = {{', indent_level))
+    
+    # Process each key in the search_dict
+    for key, value in search_dict.items():
+        if isinstance(value, dict):
+            # Check if this is a value dictionary (has function/variable/static keys)
+            if any(k in value for k in ['function', 'variable', 'static']):
+                # This is a value dictionary, extract the value
+                extracted_value = get_variable_keys_value_only(value)
+                result.append(indent(f'"{key}": {extracted_value},', indent_level + 1))
+            else:
+                # This is a nested dictionary, recurse
+                result.append(indent(f'"{key}": {{', indent_level + 1))
+                for nested_key, nested_value in value.items():
+                    if isinstance(nested_value, dict):
+                        if any(k in nested_value for k in ['function', 'variable', 'static']):
+                            extracted_value = get_variable_keys_value_only(nested_value)
+                            result.append(indent(f'"{nested_key}": {extracted_value},', indent_level + 2))
+                        else:
+                            # Further nested dictionary - would need more recursion for deeper nesting
+                            result.append(indent(f'"{nested_key}": {nested_value},', indent_level + 2))
+                    else:
+                        result.append(indent(f'"{nested_key}": {nested_value},', indent_level + 2))
+                result.append(indent('},', indent_level + 1))
+        else:
+            # Direct value
+            if isinstance(value, str):
+                result.append(indent(f'"{key}": "{value}",', indent_level + 1))
+            else:
+                result.append(indent(f'"{key}": {value},', indent_level + 1))
+    
+    # Close the dictionary
+    result.append(indent('}', indent_level))
+    
+    return '\n'.join(result)
 
 
 def get_variable_keys_value_only(search_dict):
